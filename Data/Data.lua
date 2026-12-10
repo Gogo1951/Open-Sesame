@@ -6,10 +6,19 @@ ns.L = LibStub("AceLocale-3.0"):GetLocale(ADDON_NAME)
 -- Links
 --------------------------------------------------------------------------------
 
-ns.CURSEFORGE_URL = "https://www.curseforge.com/wow/addons/open-sesame"
-ns.GITHUB_URL = "https://github.com/Gogo1951/Open-Sesame"
-ns.DISCORD_URL = "https://discord.gg/eh8hKq992Q"
-ns.WAGO_URL = "https://addons.wago.io/addons/open-sesame"
+ns.LINKS = {
+	CURSEFORGE = "https://www.curseforge.com/wow/addons/open-sesame",
+	GITHUB = "https://github.com/Gogo1951/Open-Sesame",
+	DISCORD = "https://discord.gg/eh8hKq992Q",
+	WAGO = "https://addons.wago.io/addons/open-sesame",
+}
+
+-- The add-on Open Sesame's final release points players to (Handover-Kit's PointTo).
+ns.HANDOVER_TARGET = {
+	folder = "GogoLoot",
+	title = "GogoLoot",
+	url = "https://www.curseforge.com/wow/addons/gogoloot",
+}
 
 --------------------------------------------------------------------------------
 -- Saved Variables
@@ -27,10 +36,12 @@ ns.SAVED_VARIABLES_NAME = "OpenSesameDB"
 ]]
 ns.OPTIONS_REGISTRY = {
 	General = ADDON_NAME,
+	AutoOpening = ADDON_NAME .. "_AutoOpening",
 	Notifications = ADDON_NAME .. "_Notifications",
 	Lockboxes = ADDON_NAME .. "_Lockboxes",
 	IgnoreList = ADDON_NAME .. "_IgnoreList",
 	Profiles = ADDON_NAME .. "_Profiles",
+	Feedback = ADDON_NAME .. "_Feedback",
 	Diagnostics = ADDON_NAME .. "_Diagnostics",
 }
 
@@ -39,6 +50,10 @@ ns.OPTIONS_REGISTRY = {
 --------------------------------------------------------------------------------
 
 ns.MIN_FREE_SLOTS = 4
+
+-- The loot windows ElvUI and Tukui put in place of the game's (see GetLootWindow in Features/Speedy-Loot.lua).
+ns.LOOT_WINDOW_REPLACEMENTS = { "ElvLootFrame", "TukuiLootFrame" }
+
 ns.WORLD_LOAD_DELAY = 8
 ns.SCAN_DEBOUNCE = 0.5
 ns.OPEN_TICK_INTERVAL = 0.25
@@ -75,6 +90,8 @@ ns.OPTIONS_REMOVE_ICON_WIDTH = 0.25 -- the item lists' remove column, sized to i
 ns.OPTIONS_SUB_INDENT_WIDTH = 0.115 -- the blank cell a sub-option row leads with
 ns.OPTIONS_SUB_LABEL_WIDTH = 1 -- a sub-row caption, sized to the caption not the grid
 ns.OPTIONS_SUB_CONTROL_WIDTH = 1.3 -- its control, with slack so the row never wraps
+ns.OPTIONS_PAIR_WIDTH = (ns.OPTIONS_ROW_WIDTH - 0.2) / 2 -- two to a line, with slack so the second never wraps
+ns.OPTIONS_SPEAKER_WIDTH = 0.15 -- a sound preview, past the row's end
 
 --------------------------------------------------------------------------------
 -- Item Quality

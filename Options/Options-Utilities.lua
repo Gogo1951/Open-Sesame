@@ -30,6 +30,212 @@ function ns.OptionsRowLabel(text, order, width)
 	}
 end
 
+--[[
+    Two switches to a line, as Options-Kit's Kit.Pairs lays them: each pair is
+    one inline row, so the second switch never wraps under the first.
+]]
+function ns.OptionsPairs(order, hidden, toggles)
+	local args = {}
+	for index = 1, #toggles, 2 do
+		local pairArgs = {}
+		for offset = 0, 1 do
+			local toggle = toggles[index + offset]
+			if toggle then
+				toggle.width = ns.OPTIONS_PAIR_WIDTH
+				toggle.order = offset + 1
+				pairArgs["cell" .. (offset + 1)] = toggle
+			end
+		end
+		args["pair" .. ((index + 1) / 2)] =
+			{ type = "group", name = "", inline = true, order = (index + 1) / 2, args = pairArgs }
+	end
+	return { type = "group", name = "", inline = true, order = order, hidden = hidden, args = args }
+end
+
+--[[
+    An Example closing a field set, as Options-Kit's Kit.Example draws it: a
+    spacer, the silver Example label on its own line, then the line or lines
+    indented like a sub-option, a blank line apart. getLines is called on every
+    redraw, so an item link that loads late fills in on the next one.
+]]
+function ns.OptionsExample(order, hidden, getLines)
+	return {
+		type = "group",
+		name = "",
+		inline = true,
+		order = order,
+		hidden = hidden,
+		args = {
+			space = ns.OptionsSpacer(1),
+			label = {
+				type = "description",
+				name = GetColor("HELP") .. L["SAMPLE_EXAMPLE"] .. "|r",
+				fontSize = "medium",
+				order = 2,
+			},
+			lines = ns.OptionsSubRow(3, nil, {
+				{
+					type = "description",
+					name = function()
+						local lines = getLines()
+						return type(lines) == "table" and table.concat(lines, "\n\n") or (lines or "")
+					end,
+					fontSize = "medium",
+					width = ns.OPTIONS_ROW_WIDTH - ns.OPTIONS_SUB_INDENT_WIDTH,
+				},
+			}),
+		},
+	}
+end
+
+-- A sound's preview speaker, as Options-Kit's Kit.SoundPreview draws it: 16 points, past the row's end.
+function ns.OptionsSoundPreview(play)
+	return {
+		type = "execute",
+		name = "",
+		desc = L["OPTIONS_SOUND_PREVIEW_DESCRIPTION"],
+		image = "Interface\\Common\\VoiceChat-Speaker",
+		imageWidth = 16,
+		imageHeight = 16,
+		width = ns.OPTIONS_SPEAKER_WIDTH,
+		func = play,
+	}
+end
+
+--------------------------------------------------------------------------------
+-- Features
+--------------------------------------------------------------------------------
+
+local function ApplyAutoOpening(value)
+	ns.db.profile.autoOpen = value
+	ns.isEnabled = value
+	if value then
+		ns.EnsureAutoLoot()
+	end
+	ns.ScheduleScan(true)
+end
+
+local function ApplySpeedyLoot(value)
+	ns.db.profile.speedyLoot = value
+	ns.isSpeedyLoot = value
+	if value then
+		ns.EnsureAutoLoot()
+	end
+end
+
+--[[
+    The one list the root panel's Features section, Auto-Opening's own switch
+    and the mini-map menu all build from, in Options-Kit's record shape: blocks
+    first (features players flip mid-session), then the More Features ones, in
+    the menu's order. gate is the menu's only: the options panel lists every
+    feature for every class.
+]]
+ns.FEATURES = {
+	{
+		store = "profile",
+		setting = "autoOpen",
+		name = "AUTO_OPENING",
+		caption = "OPTIONS_ENABLE_AUTO_OPENING",
+		desc = "OPTIONS_ENABLE_AUTO_OPENING_DESCRIPTION",
+		block = true,
+		apply = ApplyAutoOpening,
+	},
+	{
+		store = "profile",
+		setting = "speedyLoot",
+		name = "SPEEDY_LOOT",
+		caption = "OPTIONS_ENABLE_SPEEDY_LOOT",
+		desc = "OPTIONS_ENABLE_SPEEDY_LOOT_DESCRIPTION",
+		block = true,
+		apply = ApplySpeedyLoot,
+	},
+	{
+		store = "profile",
+		setting = "lootSounds",
+		name = "LOOT_SOUNDS",
+		caption = "OPTIONS_ENABLE_LOOT_SOUNDS",
+		desc = "OPTIONS_ENABLE_LOOT_SOUNDS_DESCRIPTION",
+	},
+	{
+		store = "profile",
+		setting = "pickPocketSound",
+		name = "FEATURE_PICK_POCKET_SOUND",
+		caption = "OPTIONS_ENABLE_PICK_POCKET_SOUND",
+		desc = "OPTIONS_ENABLE_PICK_POCKET_SOUND_DESCRIPTION",
+		gate = function()
+			return IsPlayerSpell(ns.SPELLS.PICK_POCKET)
+		end,
+	},
+	{
+		store = "profile",
+		setting = "lockboxTooltips",
+		name = "FEATURE_LOCKBOX_TOOLTIPS",
+		caption = "OPTIONS_ENABLE_LOCKBOX_TOOLTIPS",
+		desc = "OPTIONS_ENABLE_LOCKBOX_TOOLTIPS_DESCRIPTION",
+	},
+	{
+		store = "profile",
+		setting = "lockboxNotifications",
+		name = "FEATURE_LOCKBOX_NOTIFICATIONS",
+		caption = "OPTIONS_ENABLE_LOCKBOX_NOTIFICATIONS",
+		desc = "OPTIONS_ENABLE_LOCKBOX_NOTIFICATIONS_DESCRIPTION",
+	},
+}
+
+local function FindFeature(setting)
+	for _, feature in ipairs(ns.FEATURES) do
+		if feature.setting == setting then
+			return feature
+		end
+	end
+	error(ADDON_NAME .. ": no ns.FEATURES entry for " .. tostring(setting), 2)
+end
+
+-- Sets a feature's switch through its apply, then shows the change everywhere (One Refresh).
+function ns.SetFeature(setting, value)
+	local feature = FindFeature(setting)
+	if feature.apply then
+		feature.apply(value)
+	else
+		ns.db[feature.store][feature.setting] = value
+	end
+	ns.RefreshSettings()
+end
+
+function ns.GetFeature(setting)
+	local feature = FindFeature(setting)
+	return ns.db[feature.store][feature.setting]
+end
+
+-- A feature's Enable switch, as Options-Kit's Kit.FeatureSwitch builds it from its record.
+function ns.OptionsFeatureSwitch(setting, order, width)
+	local feature = FindFeature(setting)
+	return {
+		type = "toggle",
+		name = L[feature.caption],
+		desc = L[feature.desc],
+		order = order,
+		width = width or "full",
+		get = function()
+			return ns.GetFeature(setting)
+		end,
+		set = function(_, value)
+			ns.SetFeature(setting, value)
+		end,
+	}
+end
+
+-- The root panel's Features switches, two to a line, each captioned with the feature's name alone.
+function ns.OptionsFeatureSwitches(order)
+	local toggles = {}
+	for _, feature in ipairs(ns.FEATURES) do
+		local toggle = ns.OptionsFeatureSwitch(feature.setting)
+		toggle.name = L[feature.name]
+		toggles[#toggles + 1] = toggle
+	end
+	return ns.OptionsPairs(order, nil, toggles)
+end
+
 --------------------------------------------------------------------------------
 -- Sub-Option Rows
 --------------------------------------------------------------------------------
@@ -37,7 +243,7 @@ end
 --[[
     A sub-option only means anything while the toggle above it is on, and is
     marked two ways at once so the dependency reads whether the player is
-    scanning shape or colour: an indented checkbox and a silver caption.
+    scanning shape or color: an indented checkbox and a silver caption.
 
     The indent has to be a real widget - AceConfig pins a checkbox at the left
     edge of its own widget, so padding the caption with spaces moves only the
@@ -91,7 +297,7 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    A read-only AceGUI widget drawing one item's icon and coloured link, with the
+    A read-only AceGUI widget drawing one item's icon and colored link, with the
     game's own tooltip on hover. AceConfig has no item-link control, so item-list
     rows reach it through dialogControl = ns.ITEM_LINK_WIDGET_TYPE.
 
@@ -356,7 +562,7 @@ function ns:BuildItemListOptions(config)
 					set = function() end,
 				},
 				--[[
-                    Remove is an icon, not a labelled button: the stock Button
+                    Remove is an icon, not a labeled button: the stock Button
                     insets its font string 15px per edge, which clips a caption to
                     a sliver in a column this narrow. One click, no confirm —
                     Restore Defaults is the destructive action that confirms.

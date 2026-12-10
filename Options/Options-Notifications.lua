@@ -11,17 +11,14 @@ local L = ns.L
     hides the loot window, so this and the chat log are the only record.
 ]]
 
--- The speaker preview's cell, sized to its icon rather than to a caption.
-local LOOT_SOUND_PREVIEW_WIDTH = 0.2
-
 local function LootSoundsOff()
 	return not ns.db.profile.lootSounds
 end
 
 --[[
     The quality dropdown reads the client-localized ITEM_QUALITYn_DESC globals,
-    wrapped in the game's own quality colours so each tier reads
-    grey/white/green/blue/purple like the items themselves. It starts at Uncommon:
+    wrapped in the game's own quality colors so each tier reads
+    gray/white/green/blue/purple like the items themselves. It starts at Uncommon:
     a sound is an interruption and wants to be rare.
 ]]
 local QUALITY_DESC = {
@@ -56,22 +53,11 @@ function ns.BuildNotificationsOptions()
 			spaceLootSounds0 = ns.OptionsSpacer(11),
 			descLootSounds = ns.OptionsDesc(L["LOOT_SOUNDS_DESCRIPTION"], 12),
 			spaceLootSounds1 = ns.OptionsSpacer(13),
-			toggleLootSounds = {
-				type = "toggle",
-				name = L["OPTIONS_ENABLE_LOOT_SOUNDS"],
-				desc = L["OPTIONS_ENABLE_LOOT_SOUNDS_DESCRIPTION"],
-				order = 14,
-				width = "full",
-				get = function()
-					return ns.db.profile.lootSounds
-				end,
-				set = function(_, value)
-					ns.db.profile.lootSounds = value
-				end,
-			},
+			toggleLootSounds = ns.OptionsFeatureSwitch("lootSounds", 14),
 			--[[
-                The threshold row carries the preview speaker as a third cell, so
-                it is built directly rather than through OptionsSubSelectRow.
+                The threshold row carries the preview speaker as a third cell, past
+                the row's end, so it is built directly rather than through
+                OptionsSubSelectRow.
             ]]
 			subSoundQuality = ns.OptionsSubRow(15, LootSoundsOff, {
 				ns.OptionsRowLabel(ns.OptionsSubLabel(L["OPTIONS_MINIMUM_QUALITY"]), nil, ns.OPTIONS_SUB_LABEL_WIDTH),
@@ -79,7 +65,7 @@ function ns.BuildNotificationsOptions()
 					type = "select",
 					name = "",
 					desc = L["OPTIONS_LOOT_SOUND_QUALITY_DESCRIPTION"],
-					width = ns.OPTIONS_SUB_CONTROL_WIDTH - LOOT_SOUND_PREVIEW_WIDTH,
+					width = ns.OPTIONS_SUB_CONTROL_WIDTH,
 					values = SOUND_QUALITY_VALUES,
 					sorting = SOUND_QUALITY_SORTING,
 					get = function()
@@ -87,20 +73,12 @@ function ns.BuildNotificationsOptions()
 					end,
 					set = function(_, value)
 						ns.db.profile.lootSoundThreshold = value
+						ns.RefreshSettings()
 					end,
 				},
-				{
-					type = "execute",
-					name = "",
-					desc = L["OPTIONS_TEST_LOOT_SOUND"],
-					width = LOOT_SOUND_PREVIEW_WIDTH,
-					image = "Interface\\COMMON\\VoiceChat-Speaker",
-					imageWidth = 24,
-					imageHeight = 24,
-					func = function()
-						PlaySoundFile(ns.LOOT_SOUND_FILE, "Master")
-					end,
-				},
+				ns.OptionsSoundPreview(function()
+					PlaySoundFile(ns.LOOT_SOUND_FILE, "Master")
+				end),
 			}),
 			--[[
                 Its own toggle rather than a sub-option of the loot sound, because
@@ -110,19 +88,7 @@ function ns.BuildNotificationsOptions()
                 nothing in a loot window the player can still see.
             ]]
 			spaceLootSounds2 = ns.OptionsSpacer(16),
-			togglePickPocketSound = {
-				type = "toggle",
-				name = L["OPTIONS_ENABLE_PICK_POCKET_SOUND"],
-				desc = L["OPTIONS_ENABLE_PICK_POCKET_SOUND_DESCRIPTION"],
-				order = 17,
-				width = "full",
-				get = function()
-					return ns.db.profile.pickPocketSound
-				end,
-				set = function(_, value)
-					ns.db.profile.pickPocketSound = value
-				end,
-			},
+			togglePickPocketSound = ns.OptionsFeatureSwitch("pickPocketSound", 17),
 		},
 	}
 end

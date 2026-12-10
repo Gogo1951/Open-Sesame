@@ -298,10 +298,10 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    An item link's colour is the only quality signal available without a
+    An item link's color is the only quality signal available without a
     C_Item.GetItemInfo round trip. The Retail engine (WoW Forever) writes it as a
     |cnIQn: escape whose n is the quality itself; Classic clients write a hex
-    colour, which ns.QUALITY_COLORS maps. Returns nil for a colour the table does
+    color, which ns.QUALITY_COLORS maps. Returns nil for a color the table does
     not carry (quest yellow, say) - callers decide whether unknown means show or
     stay quiet.
 ]]
@@ -334,4 +334,24 @@ function ns.GetFreeSlots()
 		end
 	end
 	return free
+end
+
+--------------------------------------------------------------------------------
+-- One Refresh
+--------------------------------------------------------------------------------
+
+--[[
+    Every change shows everywhere at once: each options panel, the open mini-map
+    menu (a no-op while it's closed) and the button's icon. Every writer ends
+    here, never notifying a single panel by hand.
+]]
+function ns.RefreshSettings()
+	local AceConfigRegistry = LibStub("AceConfigRegistry-3.0")
+	for _, registryName in pairs(ns.OPTIONS_REGISTRY) do
+		AceConfigRegistry:NotifyChange(registryName)
+	end
+	if ns.RefreshMenu then
+		ns.RefreshMenu()
+	end
+	ns:UpdateMinimapIcon()
 end

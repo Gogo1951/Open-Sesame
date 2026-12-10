@@ -5,9 +5,9 @@ local _, ns = ...
 --------------------------------------------------------------------------------
 
 --[[
-    The player's list of containers Open Sesame leaves alone entirely: Speedy
-    Loot leaves them in the loot window with a notice, and Auto-Opening never
-    queues them even when ns.ALLOWED_ITEMS allows the item.
+    The player's list of containers Open Sesame keeps sealed: Auto-Opening never
+    queues them even when ns.ALLOWED_ITEMS allows the item. Speedy Loot still
+    takes them, since loot left in the window can be lost for good.
 
     The list is account-wide (ns.db.global.ignoreList) because which containers a
     player hoards is a decision about the items, not about the character. It is
@@ -25,13 +25,12 @@ local _, ns = ...
 ]]
 
 local L = ns.L
-local AceConfigRegistry = LibStub("AceConfigRegistry-3.0")
 
 --[[
-    A row's reason resolves to one of these six rather than carrying its own
+    A row's reason resolves to one of these seven rather than carrying its own
     sentence: the note is player-facing, so free text per row would be one string
     per row for every locale to translate, sitting outside Locales/ entirely.
-    Five cover the real spread, and ITEM is the fallback for anything new.
+    Six cover the real spread, and ITEM is the fallback for anything new.
 
     The item names stay out of them on purpose. The client already draws its own
     localized tooltip directly above this line, so naming the loot again would
@@ -40,15 +39,12 @@ local AceConfigRegistry = LibStub("AceConfigRegistry-3.0")
 local REASON_TEXT = {
 	RAID = L["OPTIONS_IGNORE_REASON_RAID"],
 	QUEST = L["OPTIONS_IGNORE_REASON_QUEST"],
+	UNIQUE = L["OPTIONS_IGNORE_REASON_UNIQUE"],
 	RECIPE = L["OPTIONS_IGNORE_REASON_RECIPE"],
 	GEAR = L["OPTIONS_IGNORE_REASON_GEAR"],
 	HOLIDAY = L["OPTIONS_IGNORE_REASON_HOLIDAY"],
 	ITEM = L["OPTIONS_IGNORE_REASON_ITEM"],
 }
-
-local function NotifyChange()
-	AceConfigRegistry:NotifyChange(ns.OPTIONS_REGISTRY.IgnoreList)
-end
 
 function ns:GetIgnoreList()
 	if not ns.db.global.ignoreList then
@@ -76,7 +72,7 @@ function ns:AddIgnoredItem(itemId)
 	end
 	ns:GetIgnoreList()[itemId] = true
 	ns.ScheduleScan(true)
-	NotifyChange()
+	ns.RefreshSettings()
 end
 
 function ns:RemoveIgnoredItem(itemId)
@@ -85,7 +81,7 @@ function ns:RemoveIgnoredItem(itemId)
 	end
 	ns:GetIgnoreList()[itemId] = nil
 	ns.ScheduleScan(true)
-	NotifyChange()
+	ns.RefreshSettings()
 end
 
 --[[
@@ -105,7 +101,7 @@ function ns:RestoreDefaultIgnoreList()
 	wipe(list)
 	SeedFrom(list)
 	ns.ScheduleScan(true)
-	NotifyChange()
+	ns.RefreshSettings()
 end
 
 --[[

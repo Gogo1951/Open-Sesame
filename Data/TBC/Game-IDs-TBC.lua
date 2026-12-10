@@ -32,7 +32,7 @@ ns.SOUND_KIT_IDS = {
 How We Got the Data
 
 Last Validated
-	Never. Copied from GogoLoot's Data/TBC/, last validated there 2026-10-04, TBC Anniversary 2.5.6.69795.
+	2026-12-09, wago.tools, TBC Anniversary 2.5.6.71321
 
 Notes
 	- The game IDs Open Sesame's code reads by key, hand-picked, each under the key the code uses. Copied from GogoLoot's Data/TBC/Game-IDs-TBC.lua.
@@ -40,6 +40,7 @@ Notes
 	- ITEM_IDS.ICON_PROBE is the Hearthstone, which every character carries, so Diagnostics' check of C_Item.GetItemInfoInstant's icon return answers from a warm cache.
 	- SOUND_KIT_IDS.PICK_POCKET is the bag-pickup sound played for a Pick Pocket that took something (Features/Loot-Sounds.lua). BAG_FULL_BY_RACE is each race's "inventory is full" voice line, by sex as UnitSex returns it (2 male, 3 female), played when Auto-Opening stops for a full bag (Features/Auto-Opening.lua); BAG_FULL_FALLBACK plays for a race with no row.
 	- Validate Data looks up ITEM_IDS only. SKILL_LINE_IDS and SOUND_KIT_IDS hold IDs no client API looks up, so it only counts their rows.
+	- Rechecked against this client's tables at build 2.5.6.71321: the Lockpicking skill line, the Hearthstone and every sound kit are still on this client. GogoLoot's current Data/TBC/Game-IDs-TBC.lua (https://github.com/Gogo1951/GogoLoot, main, read 2026-12-09) names the Hearthstone BIND_PROBE and adds ns.SAMPLE_ITEM_IDS; Open Sesame's code reads neither, so they stay out.
 
 SQL (CMaNGOS)
 	TODO: Add SQL Query
@@ -48,5 +49,11 @@ Wowhead
 	None.
 
 wago.tools
+	https://wago.tools/db2/SkillLine?build=2.5.6.71321
+	https://wago.tools/db2/Item?build=2.5.6.71321
+	https://wago.tools/db2/ItemSparse?build=2.5.6.71321
+	https://wago.tools/db2/SoundKit?build=2.5.6.71321
+
+QuestieDB
 	None.
 ]]

@@ -30,6 +30,11 @@ local function StartsWithPrefix(msg, prefix)
 	return prefix ~= nil and prefix ~= "" and msg:sub(1, #prefix) == prefix
 end
 
+-- Read-only, for Diagnostics' Game Names: the two prefixes as this client built them.
+function ns.GetLootPrefixes()
+	return lootSelfPrefix, lootPushedPrefix
+end
+
 --------------------------------------------------------------------------------
 -- Version
 --------------------------------------------------------------------------------
@@ -106,10 +111,78 @@ local function ApplyProfile()
 		ns.EnsureAutoLoot()
 	end
 	ns.ScheduleScan(true)
-	ns:UpdateMinimapIcon()
-	local AceConfigRegistry = LibStub("AceConfigRegistry-3.0")
-	for _, registryName in pairs(ns.OPTIONS_REGISTRY) do
-		AceConfigRegistry:NotifyChange(registryName)
+	ns:ApplyMinimapButton()
+	ns.RefreshSettings()
+end
+
+--------------------------------------------------------------------------------
+-- Other-Client Characters
+--------------------------------------------------------------------------------
+
+--[[
+    Characters from another game version, dropped without a word. AceDB keys
+    a character "Name - Realm" on realm clients and "First Last" on the
+    realm-free ones (WoW Forever), so a saved key shaped the other way from
+    the one being played came from a copied WTF folder: its char section,
+    its profile choice and, unless someone still uses it, its own profile go.
+]]
+local REALM_KEY_SEPARATOR = " - "
+
+---@param characterKey any
+---@param realmClient boolean
+---@return boolean
+local function IsOtherClientKey(characterKey, realmClient)
+	if type(characterKey) ~= "string" then
+		return true
+	end
+	return (characterKey:find(REALM_KEY_SEPARATOR, 1, true) ~= nil) ~= realmClient
+end
+
+---@param sv table # the saved table, or one of its namespaces
+---@param realmClient boolean
+---@param profilesInUse table<string, boolean>
+---@return nil
+local function PruneSavedTable(sv, realmClient, profilesInUse)
+	local pruned = {}
+	for _, section in ipairs({ "char", "profileKeys" }) do
+		local characters = sv[section]
+		if type(characters) == "table" then
+			for characterKey in pairs(characters) do
+				if IsOtherClientKey(characterKey, realmClient) then
+					characters[characterKey] = nil
+					pruned[characterKey] = true
+				end
+			end
+		end
+	end
+	if type(sv.profiles) == "table" then
+		for characterKey in pairs(pruned) do
+			if not profilesInUse[characterKey] then
+				sv.profiles[characterKey] = nil
+			end
+		end
+	end
+end
+
+---@return nil
+local function PruneOtherClientCharacters()
+	local currentKey = ns.db.keys and ns.db.keys.char
+	local sv = ns.db.sv
+	if type(currentKey) ~= "string" or type(sv) ~= "table" then
+		return
+	end
+	local realmClient = currentKey:find(REALM_KEY_SEPARATOR, 1, true) ~= nil
+	local profilesInUse = { [ns.db.keys.profile or ""] = true }
+	for characterKey, profileName in pairs(sv.profileKeys or {}) do
+		if not IsOtherClientKey(characterKey, realmClient) then
+			profilesInUse[profileName] = true
+		end
+	end
+	PruneSavedTable(sv, realmClient, profilesInUse)
+	for _, namespace in pairs(sv.namespaces or {}) do
+		if type(namespace) == "table" then
+			PruneSavedTable(namespace, realmClient, profilesInUse)
+		end
 	end
 end
 
@@ -121,21 +194,7 @@ local EventHandlers = {}
 
 function EventHandlers:PLAYER_LOGIN()
 	ns.db = LibStub("AceDB-3.0"):New("OpenSesameDB", ns.DATABASE_DEFAULTS, true)
-
-	-- MIGRATION (remove after 2026-11-04): the mini-map subtable moved to the profile under the Simple model.
-	if type(ns.db.global.minimap) == "table" then
-		ns.db.global.minimap = nil
-	end
-
-	-- MIGRATION (remove after 2026-11-04): Loot Toasts was removed; clear its keys from every profile and its global anchor.
-	for _, profile in pairs(ns.db.profiles) do
-		for key in pairs(profile) do
-			if key:find("^lootToast") then
-				profile[key] = nil
-			end
-		end
-	end
-	ns.db.global.lootToastPosition = nil
+	PruneOtherClientCharacters()
 
 	ns:SeedIgnoreList()
 
@@ -163,6 +222,8 @@ function EventHandlers:PLAYER_LOGIN()
 	ns:UpdateMinimapIcon()
 	PrintWelcome()
 	ns:PrintEndOfSupport()
+	-- Points players to GogoLoot while it isn't loaded; silent once it is.
+	ns.HandoverKit.PointTo(ns.HANDOVER_TARGET)
 end
 
 function EventHandlers:PLAYER_ENTERING_WORLD(isInitialLogin, isReloadingUi)
@@ -233,12 +294,15 @@ end
     world-loot state and play the Pick Pocket sound first, so both read the
     slots while they are still populated, then run Speedy Loot, which empties
     them via LootSlot. The first two live in Features/Loot-Sounds.lua.
+    Auto-Opening reads only that the event fired, to claim its open, since
+    Speedy Loot can close the session before LOOT_OPENED arrives.
 ]]
 function EventHandlers:LOOT_READY()
 	-- Each step runs on its own, so an error in a sound can't stop Speedy Loot.
 	securecallfunction(ns.StampWorldLoot)
 	securecallfunction(ns.PlayPickPocketSound)
 	ns.HandleSpeedyLoot()
+	ns.OnOpenAnswered()
 end
 
 function EventHandlers:LOOT_OPENED()
@@ -261,6 +325,7 @@ function EventHandlers:LOOT_CLOSED()
 		ns.ResetSpeedyLootWindow()
 	end
 	ns.CloseWorldLoot()
+	ns.OnOpenLootClosed()
 	OnInteractionClosed()
 end
 
@@ -303,11 +368,18 @@ end
     BAG_UPDATE_DELAYED covers anything this misses.
 ]]
 function EventHandlers:CHAT_MSG_LOOT(msg)
-	if not msg or not (StartsWithPrefix(msg, lootSelfPrefix) or StartsWithPrefix(msg, lootPushedPrefix)) then
+	if not msg then
+		return
+	end
+	-- WoW Forever can deliver loot lines as secret values, which can't be matched; BAG_UPDATE_DELAYED still rescans.
+	if issecretvalue and issecretvalue(msg) then
+		return
+	end
+	if not (StartsWithPrefix(msg, lootSelfPrefix) or StartsWithPrefix(msg, lootPushedPrefix)) then
 		return
 	end
 
-	-- Either colour form: |cffRRGGBB, or the Retail engine's |cnIQn: quality escape.
+	-- Either color form: |cffRRGGBB, or the Retail engine's |cnIQn: quality escape.
 	local link = msg:match("(|c[^|]+|Hitem:.-|h%[.-%]|h|r)")
 	if not link then
 		OnScanRequest()

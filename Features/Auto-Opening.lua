@@ -175,14 +175,19 @@ ns.AnnounceStatus = AnnounceStatus
 local queue, queueHead, queueTail = {}, 1, 0
 
 --[[
-    The open still waiting on its answer. A container the game opens answers
-    with a loot window, so one still unanswered ns.OPEN_ANSWER_TIMEOUT later was
-    refused: a holiday, or another rule no API reports, rules it out for this
-    character. After ns.OPEN_REFUSAL_LIMIT refusals in a row the item is left
-    alone until the next level-up or login, rather than tried every tick into
-    the same red error.
+    The open still waiting on its answer. One still unanswered
+    ns.OPEN_ANSWER_TIMEOUT later was refused: a holiday, or another rule no API
+    reports, rules it out for this character. Only a shrinking stack proves an
+    open used the container: a refused loot (a unique item already carried)
+    leaves it in its slot and still closes the window. After
+    ns.OPEN_REFUSAL_LIMIT refusals in a row the item is left alone until the
+    next level-up or login, rather than tried every tick into the same error.
 ]]
 local pendingOpenItem, pendingOpenAt = nil, 0
+-- { bag, slot, stackBefore }
+local pendingOpenSlot
+-- The open the loot window now up answered, until that window closes.
+local answeredOpen
 local refusedOpenCounts = {}
 local refusedItems = {}
 
@@ -221,12 +226,24 @@ local function ShouldOpen(bag, slot, itemId)
 	if allowed == nil then
 		return false
 	end
-	-- Uncached reads nil and is tried; the refusal count catches it if the game says no.
-	local requiredLevel = select(5, C_Item.GetItemInfo(itemId))
+	--[[
+        The flavor folder's level comes first so a cold item cache doesn't hide
+        it; an unlisted, uncached item reads no level and is tried, and the
+        refusal count catches it if the game says no.
+    ]]
+	local requiredLevel = ns.OPENABLE_ITEM_LEVELS[itemId] or select(5, C_Item.GetItemInfo(itemId))
 	if requiredLevel and requiredLevel > UnitLevel("player") then
 		return false
 	end
 	return allowed == true or not ns.IsItemLocked(bag, slot)
+end
+
+local function CountRefusal(itemId)
+	local count = (refusedOpenCounts[itemId] or 0) + 1
+	refusedOpenCounts[itemId] = count
+	if count >= ns.OPEN_REFUSAL_LIMIT then
+		refusedItems[itemId] = true
+	end
 end
 
 -- The last open went unanswered past its timeout, so it counts toward setting its item aside.
@@ -234,12 +251,48 @@ local function CountRefusedOpen()
 	if not pendingOpenItem then
 		return
 	end
-	local count = (refusedOpenCounts[pendingOpenItem] or 0) + 1
-	refusedOpenCounts[pendingOpenItem] = count
-	if count >= ns.OPEN_REFUSAL_LIMIT then
-		refusedItems[pendingOpenItem] = true
+	CountRefusal(pendingOpenItem)
+	pendingOpenItem, pendingOpenSlot = nil, nil
+end
+
+-- openedAt ties the answer to one open, so a late signal from an earlier open can't claim a newer one.
+local function ConfirmOpen(itemId, openedAt)
+	refusedOpenCounts[itemId] = nil
+	if pendingOpenItem == itemId and openedAt == pendingOpenAt then
+		pendingOpenItem, pendingOpenSlot = nil, nil
 	end
-	pendingOpenItem = nil
+end
+
+-- Ends the wait only (true if an open was pending); whether it used the container is settled once its window closes.
+local function AnswerOpen()
+	if not pendingOpenItem then
+		return false
+	end
+	answeredOpen = pendingOpenSlot
+		and {
+			itemId = pendingOpenItem,
+			bag = pendingOpenSlot.bag,
+			slot = pendingOpenSlot.slot,
+			stackBefore = pendingOpenSlot.stackBefore,
+		}
+	pendingOpenItem, pendingOpenSlot = nil, nil
+	return true
+end
+
+-- How many of the item the slot holds; 0 for an empty slot.
+local function GetSlotStackCount(bag, slot)
+	local itemInfo = C_Container.GetContainerItemInfo(bag, slot)
+	return itemInfo and itemInfo.stackCount or 0
+end
+
+-- Read-only, for Diagnostics' Open Sesame Context: the verdict the queue would reach on this slot.
+function ns.GetOpenVerdict(bag, slot, itemId)
+	return ShouldOpen(bag, slot, itemId)
+end
+
+-- Read-only, for Diagnostics' Open Sesame Context: the items set aside until the next level-up or login.
+function ns.GetSetAsideItems()
+	return refusedItems
 end
 
 local function BuildQueue()
@@ -260,16 +313,16 @@ end
     The locked boxes sitting in the bags waiting on a rogue: allowed but needing
     an unlock, not on the Ignore List, and still reporting LOCKED. Returned as one
     row per distinct item with a stack count, sorted by name, for the mini-map
-    tooltip's Locked Items list.
+    menu's Locked Items list (Features/Minimap-Menu.lua).
 
-    Computed on demand and deliberately not cached — it runs once per tooltip
-    render, not per frame, and a cache would need invalidating on every bag,
-    trade, and pick-lock event. IsItemLocked is reached only for ids ALLOWED_ITEMS
-    already marks as needing an unlock, so the tooltip scan costs a handful of
-    reads rather than one per bag slot.
+    Computed on demand and deliberately not cached — it runs each time the menu
+    is drawn or redrawn, not per frame, and a cache would need invalidating on
+    every bag, trade, and pick-lock event. IsItemLocked is reached only for ids
+    ALLOWED_ITEMS already marks as needing an unlock, so the scan costs a handful
+    of reads rather than one per bag slot.
 
     The name is taken from the container's own item link, so it arrives already
-    localized and quality-coloured without a C_Item.GetItemInfo round trip.
+    localized and quality-colored without a C_Item.GetItemInfo round trip.
 ]]
 function ns.GetLockedBoxes()
 	local rowsById, rows = {}, {}
@@ -346,10 +399,23 @@ local function OpenTick()
 	local bag, slot, cachedId = QueuePop()
 
 	if SafeFastItemID(bag, slot) == cachedId and not refusedItems[cachedId] then
-		pendingOpenItem, pendingOpenAt = cachedId, GetTime()
+		local stackBefore = GetSlotStackCount(bag, slot)
+		local openedAt = GetTime()
+		pendingOpenItem, pendingOpenAt = cachedId, openedAt
+		pendingOpenSlot = { bag = bag, slot = slot, stackBefore = stackBefore }
 		ns.UseContainerItem(bag, slot)
+		--[[
+            Re-queues a stack or an open the server didn't take. A shrunk stack
+            means the game took it, whatever the loot events did: a session
+            Speedy Loot empties can close before LOOT_OPENED, or even
+            LOOT_READY, reaches the add-on.
+        ]]
 		C_Timer.After(ns.OPEN_RECHECK_DELAY, function()
 			local still = SafeFastItemID(bag, slot)
+			local stackNow = still == cachedId and GetSlotStackCount(bag, slot) or 0
+			if stackNow < stackBefore then
+				ConfirmOpen(cachedId, openedAt)
+			end
 			if still == cachedId and ShouldOpen(bag, slot, still) then
 				QueuePush(bag, slot, still)
 			end
@@ -443,12 +509,43 @@ function ns.OnWorldLoaded()
 	ns:UpdateMinimapIcon()
 end
 
--- A loot window answers the last open, so the game took it.
+-- Whether the loot window now open answers one of Open Sesame's own opens.
+local lootWindowFromOpen = false
+
+--[[
+    Called by Core on LOOT_READY and LOOT_OPENED. Speedy Loot can close the
+    session before LOOT_OPENED fires, so either event claims the open.
+    LOOT_READY can fire more than once and LOOT_OPENED can follow it, so only a
+    claim sets the flag, and only LOOT_CLOSED clears it.
+]]
 function ns.OnOpenAnswered()
-	if pendingOpenItem then
-		refusedOpenCounts[pendingOpenItem] = nil
-		pendingOpenItem = nil
+	if AnswerOpen() then
+		lootWindowFromOpen = true
 	end
+end
+
+--[[
+    Called by Core on LOOT_CLOSED. The same container still at its old stack
+    counts as a refusal, so one whose loot keeps being refused is set aside.
+]]
+function ns.OnOpenLootClosed()
+	if not lootWindowFromOpen then
+		return
+	end
+	lootWindowFromOpen = false
+	local open = answeredOpen
+	answeredOpen = nil
+	if not open then
+		return
+	end
+	C_Timer.After(ns.OPEN_ANSWER_TIMEOUT, function()
+		local stillThere = SafeFastItemID(open.bag, open.slot) == open.itemId
+		if stillThere and GetSlotStackCount(open.bag, open.slot) >= open.stackBefore then
+			CountRefusal(open.itemId)
+		else
+			refusedOpenCounts[open.itemId] = nil
+		end
+	end)
 end
 
 -- A level-up can lift a level requirement, so every item set aside gets another try.
