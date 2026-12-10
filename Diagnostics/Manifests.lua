@@ -405,7 +405,7 @@ ns.DIAGNOSTIC_API_CHECKS = {
 	},
 	--[[
         Both drive the Notifications panel's quality dropdown at file scope. The
-        colour table is probed for its `hex` field rather than mere existence: a shape
+        color table is probed for its `hex` field rather than mere existence: a shape
         change is what would actually break the panel, and an existence check
         would pass straight through it.
     ]]
@@ -450,7 +450,8 @@ local LOOT_METHOD_MASTER = 2
 
 --[[
     The windows Auto-Opening waits out (IsInteractionActive in
-    Features/Auto-Opening.lua), by global name.
+    Features/Auto-Opening.lua), by global name. The ElvUI and Tukui loot
+    windows it also waits out come from ns.LOOT_WINDOW_REPLACEMENTS.
 ]]
 local INTERACTION_FRAMES = {
 	"MerchantFrame",
@@ -590,6 +591,11 @@ local function AppendHoldOffs(lines)
 	lines[#lines + 1] = string.format("Casts secret: %s // Casting: %s", tostring(castsSecret), casting)
 	local open = {}
 	for _, name in ipairs(INTERACTION_FRAMES) do
+		if FrameShown(name) then
+			open[#open + 1] = name
+		end
+	end
+	for _, name in ipairs(ns.LOOT_WINDOW_REPLACEMENTS) do
 		if FrameShown(name) then
 			open[#open + 1] = name
 		end
