@@ -9,7 +9,7 @@ local GetColor = ns.GetColor
 
 --[[
     Adds the required Lockpicking skill to a locked container's tooltip, and on a
-    rogue colours it by whether their skill is high enough. Answers the question
+    rogue colors it by whether their skill is high enough. Answers the question
     the bag raises on its own: why is this box still sitting there, and what do I
     need to open it.
 
@@ -74,7 +74,7 @@ end
     non-rogue, an untrained rogue, a client that did not answer for the skill
     line's name, or a client with no skill-line API at all (WoW Forever)
     -- and every caller treats nil as "unknown" and falls back to neutral
-    colouring rather than erroring.
+    coloring rather than erroring.
 ]]
 local function GetPlayerLockpickingSkill()
 	return ns.GetSkillLineRank(GetLockpickingSkillName())
@@ -88,7 +88,7 @@ ns.GetPlayerLockpickingSkill = GetPlayerLockpickingSkill
 --[[
     A tooltip can be re-processed without being cleared, so every line this file
     adds has to be checked for before it is added again. Matched as a substring
-    because our own lines carry a colour escape the raw text does not.
+    because our own lines carry a color escape the raw text does not.
 ]]
 local function TooltipHasText(tooltip, needle)
 	local tooltipName = tooltip:GetName()
@@ -137,7 +137,7 @@ local function AddLockboxLine(tooltip, itemId)
         Two shapes, never both. When the client already states the requirement
         (ClientStatesRequirement reads that at runtime, per tooltip), repeating
         it is noise, so the add-on contributes the one thing the client will not:
-        the player's own rank, coloured by whether it clears the box. When the
+        the player's own rank, colored by whether it clears the box. When the
         client says nothing, the requirement itself is the useful line.
     ]]
 	local label, value, color

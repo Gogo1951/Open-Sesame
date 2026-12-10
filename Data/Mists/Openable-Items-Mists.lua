@@ -720,6 +720,53 @@ ns.ALLOWED_ITEMS = {
 	[71631] = true, -- Zen'Vorka's Cache
 }
 
+-- { [itemId] = requiredLevel }: the rows above whose item has a level requirement, from ItemSparse.RequiredLevel, copied from GogoLoot's data of 2026-11-27.
+ns.OPENABLE_ITEM_LEVELS = {
+	[6646] = 5, -- Bloated Albacore
+	[6647] = 15, -- Bloated Catfish
+	[21163] = 15, -- Bloated Firefin
+	[6645] = 5, -- Bloated Mud Snapper
+	[21162] = 5, -- Bloated Oily Blackmouth
+	[21164] = 25, -- Bloated Rockscale Cod
+	[8366] = 25, -- Bloated Trout
+	[28135] = 60, -- Bomb Crate
+	[30320] = 70, -- Bundle of Nether Spikes
+	[104112] = 90, -- Curious Ticking Parcel
+	[104114] = 90, -- Curious Ticking Parcel
+	[19296] = 45, -- Greater Darkmoon Prize
+	[19297] = 30, -- Lesser Darkmoon Prize
+	[19298] = 15, -- Minor Darkmoon Prize
+	[87730] = 85, -- Sack of Crocolisk Belly
+	[87723] = 85, -- Sack of Emperor Salmon
+	[87722] = 85, -- Sack of Giant Mantis Shrimp
+	[87729] = 85, -- Sack of Golden Carp
+	[87706] = 85, -- Sack of Green Cabbages
+	[87721] = 85, -- Sack of Jade Lungfish
+	[87713] = 85, -- Sack of Jade Squash
+	[87726] = 85, -- Sack of Jewel Danio
+	[87707] = 85, -- Sack of Juicycrunch Carrots
+	[87728] = 85, -- Sack of Krasarang Paddlefish
+	[87708] = 85, -- Sack of Mogu Pumpkins
+	[87702] = 85, -- Sack of Mushan Ribs
+	[87715] = 85, -- Sack of Pink Turnips
+	[87704] = 85, -- Sack of Raw Crab Meat
+	[87701] = 85, -- Sack of Raw Tiger Steaks
+	[87703] = 85, -- Sack of Raw Turtle Meat
+	[87710] = 85, -- Sack of Red Blossom Leeks
+	[87724] = 85, -- Sack of Redbelly Mandarin
+	[87727] = 85, -- Sack of Reef Octopus
+	[87709] = 85, -- Sack of Scallions
+	[87714] = 85, -- Sack of Striped Melons
+	[87725] = 85, -- Sack of Tiger Gourami
+	[87716] = 85, -- Sack of White Turnips
+	[87705] = 85, -- Sack of Wildfowl Breasts
+	[87712] = 85, -- Sack of Witchberries
+	[42953] = 70, -- Strange Envelope
+	[93199] = 85, -- Tome of the Crane
+	[93200] = 85, -- Tome of the Serpent
+	[93198] = 85, -- Tome of the Tiger
+}
+
 --[[
 How We Got the Data
 

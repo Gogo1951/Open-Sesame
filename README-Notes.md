@@ -4,16 +4,22 @@
 
 ## Exceptions
 
-### Locked Items leads the mini-map tooltip
+### Locked Items leads the mini-map menu
 
-- **Departs from:** MINIMAP BUTTON → Tooltip Structure, the feature blocks directly under the title.
-- **Instead:** While lockboxes wait on a lock, a Locked Items list sits directly under the title, above the feature blocks.
+- **Departs from:** MINIMAP MENU → Blocks Beyond Features, a live report last before Options.
+- **Instead:** While lockboxes wait on a lock, a Locked Items list sits directly under the header, above the feature blocks.
 - **Why:** It is what the player hovers the button to check.
+
+### End of Support notice at every login
+
+- **Departs from:** WELCOME MESSAGE → a login warning is the one other line allowed at login.
+- **Instead:** The End of Support notice prints at every login right after the welcome message, with no toggle, so it shows even when the welcome message is off.
+- **Why:** Every player of the final release should learn that Open Sesame now lives on inside GogoLoot.
+
+## Rejected Ideas
+
+- Loot Toasts, removed in the final release rather than fixed, because it was buggy and the fix ships in GogoLoot.
 
 ## Decisions
 
-- Lockbox Tooltips on WoW Forever show the requirement without the player's rank, because Forever has no skill-line API.
 - The Lockboxes scope row keeps the caption "Show for" with the values "For Rogues" / "For All Characters", by the maintainer's copy choice, not "Rogues Only / All Characters".
-- The End of Support notice prints at every login, right after the welcome message, and has no toggle, so it shows even when the welcome message is off: every player should learn that Open Sesame now lives on inside GogoLoot.
-- The mini-map tooltip opens with a Locked Items list, above the feature blocks and shown only while locked boxes wait in the bags, because that is what the player hovers the button to check.
-- Loot Toasts was removed in the final release rather than fixed: it was buggy, and the fix ships in GogoLoot. Its saved settings are cleared from every profile at login.

@@ -13,6 +13,26 @@ local L = ns.L
     row.
 ]]
 
+-- Fat Sack of Coins: on every flavor's ns.DEFAULT_IGNORE_ITEMS, so the Example names a real one.
+local EXAMPLE_IGNORED_ID = 11937
+
+local function NotificationsOff()
+	return not ns.db.profile.ignoreListNotifications
+end
+
+--[[
+    The notification as it prints. Until the client has the item, nothing shows
+    and the watcher redraws the panel once it arrives.
+]]
+local function NotificationExample()
+	local _, link = C_Item.GetItemInfo(EXAMPLE_IGNORED_ID)
+	if not link then
+		ns.WatchUncachedItem(EXAMPLE_IGNORED_ID, ns.OPTIONS_REGISTRY.IgnoreList)
+		return nil
+	end
+	return ns.BuildPrintLine(L["ITEM_IGNORED"], link)
+end
+
 function ns.BuildIgnoreListOptions()
 	local args = ns:BuildItemListOptions({
 		registryName = ns.OPTIONS_REGISTRY.IgnoreList,
@@ -53,9 +73,11 @@ function ns.BuildIgnoreListOptions()
 		end,
 		set = function(_, value)
 			ns.db.profile.ignoreListNotifications = value
+			ns.RefreshSettings()
 		end,
 	}
-	args.spaceIgnoreList1 = ns.OptionsSpacer(4)
+	args.exampleIgnoreList = ns.OptionsExample(4, NotificationsOff, NotificationExample)
+	args.spaceIgnoreList1 = ns.OptionsSpacer(5)
 
 	return {
 		type = "group",

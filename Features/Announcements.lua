@@ -18,10 +18,14 @@ local GetColor = ns.GetColor
 ]]
 ns.BRAND_PREFIX = string.format("%s%s|r %s//|r ", GetColor("INFO"), L["ADDON_TITLE"], GetColor("SEPARATOR"))
 
-function ns:PrintMessage(msg, ...)
+-- The exact line ns:PrintMessage prints, so an options Example draws the real thing.
+function ns.BuildPrintLine(msg, ...)
 	local text = select("#", ...) > 0 and string.format(msg, ...) or msg
-	local output = ns.BRAND_PREFIX .. GetColor("TEXT") .. text .. "|r"
-	print(output)
+	return ns.BRAND_PREFIX .. GetColor("TEXT") .. text .. "|r"
+end
+
+function ns:PrintMessage(msg, ...)
+	print(ns.BuildPrintLine(msg, ...))
 end
 
 --------------------------------------------------------------------------------
@@ -58,9 +62,8 @@ function ns:SetQuiet(seconds)
 end
 
 --[[
-    Announce one item at most once per ns.ITEM_ANNOUNCE_COOLDOWN. Both ignore-list
-    notices share the stamp deliberately: a player who was just told Speedy Loot
-    left an item behind does not also need to be told it will not be opened.
+    Announce one item at most once per ns.ITEM_ANNOUNCE_COOLDOWN, so a burst of
+    the same ignored container landing in the bags prints one line.
 ]]
 function ns:AnnounceItemOnce(formatKey, itemId, link)
 	local now = GetTime()

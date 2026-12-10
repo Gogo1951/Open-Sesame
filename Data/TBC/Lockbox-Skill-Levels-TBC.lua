@@ -29,13 +29,14 @@ ns.LOCKBOX_SKILL_LEVELS = {
 How We Got the Data
 
 Last Validated
-	Never. Copied from GogoLoot's Data/TBC/, last validated there 2026-10-04, TBC Anniversary 2.5.6.69795.
+	2026-12-09, wago.tools, TBC Anniversary 2.5.6.71321
 
 Notes
 	- The Lockpicking skill each locked container needs, for the line Lockbox Tooltips adds to its tooltip (Features/Lockbox-Tooltips.lua).
 	- One row for every false row of ns.ALLOWED_ITEMS whose lock a Rogue can pick. A container whose lock asks for something else, a key or another profession, has no row and so no tooltip line.
 	- Each number is the item's lock's Pick Lock entry: ItemSparse's LockID, then that Lock row's entry with Type 2 and Index 1, whose Skill is the number stored here. Copied by script from GogoLoot's Data/TBC/Lockbox-Skill-Levels-TBC.lua.
 	- Values are numbers and the tooltip formats them as numbers, so a box with no number is absent from the table, never present with a stand-in value.
+	- Rechecked against this client's tables at build 2.5.6.71321: every number is still its item's Pick Lock skill, and every false row of ns.ALLOWED_ITEMS whose lock a Rogue can pick has a row. Thieven' Kit (7868) is false there, but its lock has no Pick Lock entry, so it has no row. GogoLoot's current Data/TBC/Lockbox-Skill-Levels-TBC.lua (https://github.com/Gogo1951/GogoLoot, main, read 2026-12-09) has the same rows.
 
 SQL (CMaNGOS)
 	TODO: Add SQL Query
@@ -45,4 +46,9 @@ Wowhead
 
 wago.tools
 	https://wago.tools/db2/Lock?build=2.5.6.69795
+	https://wago.tools/db2/ItemSparse?build=2.5.6.71321
+	https://wago.tools/db2/Lock?build=2.5.6.71321
+
+QuestieDB
+	None.
 ]]

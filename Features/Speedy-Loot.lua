@@ -39,14 +39,34 @@ local function IsItemLootSlot(slot)
 end
 
 --------------------------------------------------------------------------------
+-- Loot Window
+--------------------------------------------------------------------------------
+
+--[[
+    "The loot window" is whichever one is in use: the game's, or ElvUI's or
+    Tukui's. Those two create their window only while their loot module is on,
+    so whichever exists is the loot window. They build it at login, after this
+    add-on loads, so it is looked up at loot time, never cached.
+]]
+local function GetLootWindow()
+	for _, frameName in ipairs(ns.LOOT_WINDOW_REPLACEMENTS) do
+		local frame = _G[frameName]
+		if frame then
+			return frame
+		end
+	end
+	return LootFrame
+end
+
+--------------------------------------------------------------------------------
 -- Loot Window Suppression
 --------------------------------------------------------------------------------
 
 --[[
     True only when the most recent Speedy Loot pass took everything with bag space
     to spare, so nothing was left in the loot window and nothing it asked for can
-    still bounce off full bags. The LootFrame OnShow hook at the bottom of this
-    file re-hides the window the instant the default UI re-shows it on
+    still bounce off full bags. The loot window hooks below and at the bottom of
+    this file re-hide the window the instant the default UI re-shows it on
     LOOT_OPENED. That re-show is what makes the window flash for ~0.5s: a plain
     LootFrame:Hide() on LOOT_READY is a no-op because the frame is not shown yet,
     and the default UI then shows it, with nothing re-hiding it until
@@ -60,6 +80,30 @@ end
 ]]
 local suppressLootWindow = false
 
+--[[
+    Re-hide the loot window the instant it is shown, but only when the last pass
+    took everything. This is what actually kills the flash — see the
+    suppressLootWindow comment above.
+]]
+local function HideFromOnShow(frame)
+	if suppressLootWindow then
+		frame:Hide()
+	end
+end
+
+-- ElvUI and Tukui build their windows at login, after this add-on loads. Once per frame: a HookScript stacks.
+local hookedReplacements = {}
+
+local function HookReplacementLootWindows()
+	for _, frameName in ipairs(ns.LOOT_WINDOW_REPLACEMENTS) do
+		local frame = _G[frameName]
+		if frame and not hookedReplacements[frameName] then
+			hookedReplacements[frameName] = true
+			frame:HookScript("OnShow", HideFromOnShow)
+		end
+	end
+end
+
 --------------------------------------------------------------------------------
 -- Speedy Loot
 --------------------------------------------------------------------------------
@@ -71,6 +115,8 @@ local suppressLootWindow = false
     empties the slots both of them read.
 ]]
 function ns.HandleSpeedyLoot()
+	HookReplacementLootWindows()
+
 	if not ns.isSpeedyLoot then
 		return
 	end
@@ -126,9 +172,8 @@ function ns.HandleSpeedyLoot()
 	end
 
 	--[[
-        Set whenever the window has to stay up: an ignored item we open
-        manually (e.g. a lockbox), an item skipped because bags filled up
-        partway through this loop, or a Bind on Pickup item, whose bind question
+        Set whenever the window has to stay up: an item skipped because bags
+        filled up partway through this loop, or a Bind on Pickup item, whose bind question
         the client only asks while the loot session is open, so hiding the
         window would cancel it and leave the item behind. Drives both re-showing
         the window and the suppressLootWindow flag below: the window is only
@@ -147,32 +192,19 @@ function ns.HandleSpeedyLoot()
 				LootSlot(slot)
 			elseif freeSlots > 0 then
 				local link = GetLootSlotLink(slot)
-				local shouldLoot = true
-
+				--[[
+                    An item on the Ignore List is looted like anything else: the
+                    list only keeps a container sealed in the bags. Leaving it in
+                    the window would lose it for good on loot that can't be
+                    reopened, such as a fishing catch.
+                ]]
+				LootSlot(slot)
+				freeSlots = freeSlots - 1
+				tookItem = true
 				if link then
-					local itemId = tonumber(link:match("item:(%d+)"))
-					if ns:IsIgnored(itemId) then
-						shouldLoot = false
-
-						if ns.db.profile.ignoreListNotifications then
-							ns:AnnounceItemOnce("ITEM_OPEN_MANUALLY", itemId, link)
-						end
-
-						--[[
-                        We deliberately leave this item in the window for the
-                        player to open by hand. Flag it so the window is re-shown
-                        below and stays unsuppressed; the single post-loop
-                        LootFrame:Show() covers it.
-                    ]]
-						leftBehind = true
-					end
-				end
-
-				if shouldLoot then
-					LootSlot(slot)
-					freeSlots = freeSlots - 1
-					tookItem = true
-					if link and select(14, C_Item.GetItemInfo(link)) == ns.BIND_ON_PICKUP then
+					-- A nil bind type is an uncached item, which may be Bind on Pickup too.
+					local bindType = select(14, C_Item.GetItemInfo(link))
+					if bindType == nil or bindType == ns.BIND_ON_PICKUP then
 						leftBehind = true
 					end
 				end
@@ -206,15 +238,16 @@ function ns.HandleSpeedyLoot()
     ]]
 	suppressLootWindow = not leftBehind and not bagsTight
 
-	if leftBehind and LootFrame then
-		LootFrame:Show()
+	local lootWindow = GetLootWindow()
+	if leftBehind and lootWindow then
+		lootWindow:Show()
 	end
 
 	ns.state.lastLootAt = now
 end
 
 --------------------------------------------------------------------------------
--- Loot Window OnShow Hook
+-- Loot Window Hooks
 --------------------------------------------------------------------------------
 
 -- Reset on LOOT_CLOSED (from Core's dispatcher); see the suppressLootWindow comment above for why.
@@ -223,15 +256,23 @@ function ns.ResetSpeedyLootWindow()
 end
 
 --[[
-    Re-hide the loot window the instant the default UI shows it, but only when the
-    last pass took everything. This is what actually kills the flash — see the
-    suppressLootWindow comment above. Hooked once at load; LootFrame exists by
-    then (FrameXML loads before add-ons).
+    WoW Forever runs the Retail LootFrameMixin. GogoLoot found that a hide from
+    OnShow there lands mid-Open and strands an empty "Items" window that won't
+    close, so on that client the hide waits for Open to return and goes through
+    Close and HideUIPanel instead. Open is a mixin method on the frame table, so
+    rawget finds it only there. Hooked once at load; LootFrame exists by then
+    (FrameXML loads before add-ons).
 ]]
 if LootFrame then
-	LootFrame:HookScript("OnShow", function(self)
-		if suppressLootWindow then
-			self:Hide()
-		end
-	end)
+	if type(rawget(LootFrame, "Open")) == "function" then
+		hooksecurefunc(LootFrame, "Open", function(self)
+			if suppressLootWindow then
+				self:Close()
+				self:StopAllAnimations()
+				HideUIPanel(self)
+			end
+		end)
+	else
+		LootFrame:HookScript("OnShow", HideFromOnShow)
+	end
 end

@@ -1,3 +1,5 @@
+**Open Sesame is now part of [GogoLoot](https://www.curseforge.com/wow/addons/gogoloot).**
+
 # 😎 Open Sesame Is Now Part of GogoLoot 🔥
 
 This is the final release of Open Sesame. All of its features have been merged into GogoLoot.
@@ -15,115 +17,84 @@ Automatically open clams, containers, and unlocked lockboxes in your bags, no cl
 
 **TL;DR:** Clams and containers open themselves, and corpses empty without the loot window. Less clicking, more killing.
 
-## Features
+### Auto-Opening
 
-📦 **Auto-Opening** // Opens clams, sacks, crates, and unlocked containers in the background, no clicks required, and always respects your Ignore List.
+* **No More Clicking Clams** // Clams, coin purses, sacks, and crates open themselves the moment they land in your bags.
+* **Safety First** // Holds off in combat, in stealth, and when your bags are nearly full, and keeps containers worth more sealed off-limits.
+* **Your Rules** // Put anything on your Ignore List to keep it sealed, open only outside instances or only while solo, or switch it off.
 
-🔐 **Locked Items** // Hover a lockbox to see the Lockpicking skill it needs and whether yours clears it, and once it's unlocked it pops open on its own.
+### Speedy Loot
 
-⚡ **Speedy Loot** // Hides the loot window so you can pick up loot near-instantly.
+* **Loot in a Blink** // Corpses and chests empty instantly, with no loot window in your way.
+* **Hear the Good Stuff** // A chime plays when loot at your chosen quality drops, and a bag sound tells you Pick Pocket actually took something.
+* **Your Rules** // Pick which quality chimes, or switch any of it off.
 
-🔊 **Loot Sounds** // A distinct chime plays for the good stuff, and a bag sound when Pick Pocket actually takes something, both yours to tune or turn off.
+### Lockboxes
 
-🦺 **Safety First** // Combat, casting, low bag space, Bind on Pickup, and raid-boss containers are all skipped automatically, so your bags stay protected.
+<img width="260" src="https://github.com/user-attachments/assets/d5a4ac09-c5e8-425f-8215-49550c7308b9" />
+
+* **Know Before You Ask** // Hover a lockbox to see the Lockpicking it needs and whether yours is high enough.
+* **Unlocked Means Opened** // Once a rogue or a key pops the lock, the box opens itself.
+* **Your Rules** // Lockbox tooltips and chat notices start for rogues only. Show them on every character, or switch them off.
 
 ## Setup
 
 1. Install the add-on, ideally using [CurseForge](https://www.curseforge.com/wow/addons/open-sesame) or [Wago](https://addons.wago.io/addons/open-sesame).
-2. Log in. Open Sesame switches Auto Loot on for you, since it can't work without it, and starts opening straight away.
+2. Type `/os`, or pick Open Sesame Options in the mini-map menu, to open the Options Interface.
 3. Go kill something. Your bags will be tidier than when you started.
-4. Left-click the mini-map button to toggle Auto-Opening, right-click for Speedy Loot, middle-click for Loot Sounds.
-5. Type `/os` to fine-tune: where Auto-Opening runs, which loot plays a sound, and which containers to leave alone.
-6. *"Frankly, my dear, I don't give a clam."*
+4. _"Frankly, my dear, I don't give a clam."_
 
-## How It Works
+## Tips & Tricks
 
-### What Gets Opened, and What Does Not
-
-- **Opens on sight** // Clams, coin purses, sacks, crates, and anything else that needs no key. Over 330 containers and lockboxes are known by item ID, 400 on Burning Crusade Anniversary.
-- **Waits on locked boxes** // Open Sesame can't pick a lock, so a lockbox still needs a rogue or a key. Once it's unlocked, it opens on its own.
-- **Pauses when bags get tight** // Auto-Opening stops below four free slots and resumes once you make room.
-- **Skips your Ignore List** // Seeded with the containers usually worth more sealed, like raid gem sacks and crates holding Bind on Pickup gear.
-- **Stands down** // In combat, mid-cast, stealthed, or at a vendor, mailbox, bank, auction house, or trade window. Speedy Loot also steps aside under master loot.
-
-### Mini-Map Button
+### Mini-map Button
 
 | Action | Effect |
 | --- | --- |
-| Hover | Show every feature's status, plus the locked boxes waiting in your bags |
-| Left-click | Toggle Auto-Opening on or off |
-| Right-click | Toggle Speedy Loot on or off |
-| Middle-click | Toggle Loot Sounds on or off |
-| Shift + Middle-click | Open the Options Interface |
+| Hover or Left-Click | Opens the mini-map menu |
 
-<img width="260" src="https://github.com/user-attachments/assets/d5a4ac09-c5e8-425f-8215-49550c7308b9" />
+The menu lists the locked boxes still waiting in your bags, and switches each feature on or off.
 
-### Options
+### Game Settings
 
-- **Open Sesame** // Welcome message, mini-map button, and the master switches for Auto-Opening and Speedy Loot. Auto-Opening can be limited to outside instances, or to solo play.
-- **Notifications** // The loot chime and its minimum quality, and a separate Pick Pocket sound.
-- **Lockboxes** // Tooltip skill lines and chat notices, shown to rogues only or to every character.
-- **Ignore List** // Drag in an item, or paste a link or item ID, to leave it alone for good. Shared across your characters, with one-click restore of the defaults.
-- **Profiles** // The standard profile controls.
-- **Diagnostic Tools** // Everything a bug report needs, ready to copy.
-
-<img width="800" src="https://github.com/user-attachments/assets/da6e49ac-783a-4fc7-98c4-31340329eef4" />
+Auto-Opening and Speedy Loot need the game's Auto Loot setting, so Open Sesame turns it on, and it stays on.
 
 ## Testing & Localization Status
 
-🟢 World of Warcraft Classic (🟡 Season of Discovery) // WoW 1.15.9
+🔴 World of Warcraft // 12.1.7
 
-🟢 World of Warcraft Forever // WoW 1.60.1
+🔴 Mists of Pandaria Classic // 5.5.4
 
-🟢 Burning Crusade Anniversary // WoW 2.5.6
+🟢 Burning Crusade Anniversary // 2.5.6
 
-🔴 Mists of Pandaria Classic // WoW 5.5.4
+🟢 World of Warcraft: Forever // 1.60.1
 
-🔴 World of Warcraft // WoW 12.1.0
+🟡 World of Warcraft: Season of Discovery // 1.15.9
 
-**Localization Status** // Works with all Classic WoW Locales (enUS, deDE, esES, esMX, frFR, itIT, koKR, ptBR, ruRU, zhCN, zhTW).
+🟢 World of Warcraft: Classic // 1.15.9
 
-Please reach out if you would like to be involved!
-
-## Links
-
-- [GitHub](https://github.com/Gogo1951/Open-Sesame)
-- [Discord](https://discord.gg/eh8hKq992Q)
+**Available Locales** // enUS, deDE, esES, esMX, frFR, itIT, koKR, ptBR, ruRU, zhCN, zhTW
 
 ## Appreciation & History
 
 👾 **I didn't create this add-on, I just updated it.**
 
-- lord_glofuss's [Auto Open Items](https://www.curseforge.com/wow/addons/auto-open-items)
-- pipsqueakcurse's [AutoClam](https://www.curseforge.com/wow/addons/autoclam)
-- fr0z3nights' [kAutoOpen Dragonflight](https://www.curseforge.com/wow/addons/kautoopen-dragonflight)
-- _ForgeUser1016257's [kAutoOpen](https://www.curseforge.com/wow/addons/kautoopen)
-- jejanim's [Openables (Weak Aura)](https://wago.io/gtRVJZetK)
+* lord\_glofuss's [Auto Open Items](https://www.curseforge.com/wow/addons/auto-open-items)
+* pipsqueakcurse's [AutoClam](https://www.curseforge.com/wow/addons/autoclam)
+* fr0z3nights' [kAutoOpen Dragonflight](https://www.curseforge.com/wow/addons/kautoopen-dragonflight)
+* \_ForgeUser1016257's [kAutoOpen](https://www.curseforge.com/wow/addons/kautoopen)
+* jejanim's [Openables (Weak Aura)](https://wago.io/gtRVJZetK)
+
+## Get Involved
+
+❤️ **You can help make this better!** Feedback, code contributions, testing, and localization assistance are always appreciated. If you'd like to get involved, please reach out.
+
+* [GitHub](https://github.com/Gogo1951/Open-Sesame)
+* [Discord](https://discord.gg/eh8hKq992Q)
 
 ## Related Add-ons
 
-🟢 Pairs With // Kelayz's [Junkbox Breaker BCC](https://www.curseforge.com/wow/addons/junkbox-breaker)
+### 🟢 Pairs With
 
-🟢 Pairs With // Lotimar's [Locksmith](https://www.curseforge.com/wow/addons/locksmith)
-
-🟢 Pairs With // gogo1951's [Magic Eraser](https://www.curseforge.com/wow/addons/magic-eraser)
-
-🟡 Some Overlap // DarkAtair's [Auto Loot Assist](https://www.curseforge.com/wow/addons/auto-loot-assist)
-
-🟡 Some Overlap // Eliote's [AutoLooter](https://www.curseforge.com/wow/addons/autolooter)
-
-🟡 Some Overlap // gogo1951's [GogoLoot](https://www.curseforge.com/wow/addons/gogoloot)
-
-🟡 Some Overlap // Leatrix's [Leatrix Plus](https://www.curseforge.com/wow/addons/leatrix-plus)
-
-🟡 Some Overlap // Xuerian's [XLoot](https://www.curseforge.com/wow/addons/xloot)
-
-🔴 Direct Alternative // dtabacaru's [Clam Pulp](https://www.curseforge.com/wow/addons/clam-pulp)
-
-🔴 Direct Alternative // Xarano's [Faster Loot](https://www.curseforge.com/wow/addons/faster-loot)
-
-🔴 Direct Alternative // LazyLoafs_Addons's [Lazy LockBoxes](https://www.curseforge.com/wow/addons/lazy-lockboxes)
-
-🔴 Direct Alternative // clearcmos's [ScrollingLoot](https://www.curseforge.com/wow/addons/scrolling-loot)
-
-🔴 Direct Alternative // Yuyuli's [Speedy AutoLoot](https://www.curseforge.com/wow/addons/speedyautoloot)
+* Kelayz's [Junkbox Breaker BCC](https://www.curseforge.com/wow/addons/junkbox-breaker)
+* Lotimar's [Locksmith](https://www.curseforge.com/wow/addons/locksmith)
+* gogo1951's [Magic Eraser](https://www.curseforge.com/wow/addons/magic-eraser)

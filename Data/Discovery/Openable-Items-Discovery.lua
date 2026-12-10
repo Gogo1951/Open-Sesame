@@ -336,11 +336,26 @@ ns.ALLOWED_ITEMS = {
 	[216646] = true, -- Ziri's Mystery Crate
 }
 
+-- { [itemId] = requiredLevel }
+ns.OPENABLE_ITEM_LEVELS = {
+	[6646] = 5, -- Bloated Albacore
+	[6647] = 15, -- Bloated Catfish
+	[21163] = 15, -- Bloated Firefin
+	[6645] = 5, -- Bloated Mud Snapper
+	[21162] = 5, -- Bloated Oily Blackmouth
+	[21164] = 25, -- Bloated Rockscale Cod
+	[8366] = 25, -- Bloated Trout
+	[238681] = 60, -- Dusty Bag
+	[19296] = 45, -- Greater Darkmoon Prize
+	[19297] = 30, -- Lesser Darkmoon Prize
+	[19298] = 15, -- Minor Darkmoon Prize
+}
+
 --[[
 How We Got the Data
 
 Last Validated
-	Never. Copied from GogoLoot's Data/Discovery/.
+	2026-12-09, wago.tools, Classic Era 1.15.9.71313
 
 Notes
 	- Every item this client can open, keyed by item ID. true opens on sight; false is a locked container, which Auto-Opening opens once a Rogue has picked it and ns.IsItemLocked stops reading it as locked (Features/Auto-Opening.lua).
@@ -348,6 +363,8 @@ Notes
 	- Copied by script from GogoLoot's Data/Discovery/Openable-Items-Discovery.lua, whose rows GogoLoot pulled from this client's own tables: every item flagged Openable (the flag behind "<Right Click to Open>"), less bags, equippable items, and test and placeholder items. GogoLoot's ns.OPENING_UNLOCKED rows are false here; every other default is true.
 	- Season of Discovery runs on the Classic Era client, so this is every row Data/Vanilla has plus the IDs first seen after build 1.14.4.51829, the last before Season of Discovery launched.
 	- Every ns.LOCKBOX_SKILL_LEVELS row is a false row here, and every ns.DEFAULT_IGNORE_ITEMS row a true one.
+	- ns.OPENABLE_ITEM_LEVELS holds the rows above whose item has a level requirement, ItemSparse's RequiredLevel, first copied from GogoLoot's data of 2026-11-27. Level 1, which every player meets, is never stored. Auto-Opening reads it before the client's own item info, which may not have loaded yet (Features/Auto-Opening.lua).
+	- Rechecked against this client's tables at build 1.15.9.71313: every row is still on this client and flagged Openable, every name and level agrees, and every lock agrees with its row's true or false. GogoLoot's current Data/Discovery/Openable-Items-Discovery.lua (https://github.com/Gogo1951/GogoLoot, main, read 2026-12-09) has the same rows and the same locks. No flagged item is missing.
 
 SQL (CMaNGOS)
 	TODO: Add SQL Query
@@ -357,4 +374,11 @@ Wowhead
 
 wago.tools
 	https://wago.tools/db2/ItemSparse?build=1.15.9.69722
+	https://wago.tools/db2/Item?build=1.15.9.71313
+	https://wago.tools/db2/ItemSparse?build=1.15.9.71313
+	https://wago.tools/db2/Lock?build=1.15.9.71313
+	https://wago.tools/db2/Item?build=1.14.4.51829
+
+QuestieDB
+	None.
 ]]

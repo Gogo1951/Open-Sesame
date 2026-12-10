@@ -189,6 +189,7 @@ ns.ALLOWED_ITEMS = {
 	[11938] = true, -- Sack of Gems
 	[20601] = true, -- Sack of Spoils
 	[21156] = true, -- Scarab Bag
+	[7190] = true, -- Scorched Rocket Boots
 	[20767] = true, -- Scum Covered Bag (Bind on Pickup: Plans: Wicked Mithril Blade, Pattern: Turtle Scale Gloves)
 	[22568] = true, -- Sealed Craftsman's Writ
 	[6357] = true, -- Sealed Crate
@@ -242,11 +243,19 @@ ns.ALLOWED_ITEMS = {
 	[22137] = true, -- Ysida's Satchel
 }
 
+-- { [itemId] = requiredLevel }
+ns.OPENABLE_ITEM_LEVELS = {
+	[6646] = 5, -- Bloated Albacore
+	[19296] = 45, -- Greater Darkmoon Prize
+	[19297] = 30, -- Lesser Darkmoon Prize
+	[19298] = 15, -- Minor Darkmoon Prize
+}
+
 --[[
 How We Got the Data
 
 Last Validated
-	Never. Copied from GogoLoot's Data/Camelot/, last validated there 2026-10-04, WoW Forever 1.60.1.70205.
+	2026-12-09, wago.tools, WoW Forever 1.60.1.71346
 
 Notes
 	- Every item this client can open, keyed by item ID. true opens on sight; false is a locked container, which Auto-Opening opens once a Rogue has picked it and ns.IsItemLocked stops reading it as locked (Features/Auto-Opening.lua).
@@ -254,6 +263,10 @@ Notes
 	- Copied by script from GogoLoot's Data/Camelot/Openable-Items-Camelot.lua, whose rows GogoLoot pulled from this client's own tables: every item flagged Openable (the flag behind "<Right Click to Open>"), less bags, equippable items, and test and placeholder items. GogoLoot's ns.OPENING_UNLOCKED rows are false here; every other default is true.
 	- Every row is one of WoW Forever's own; Season of Discovery's items are left out.
 	- Every ns.LOCKBOX_SKILL_LEVELS row is a false row here, and every ns.DEFAULT_IGNORE_ITEMS row a true one.
+	- ns.OPENABLE_ITEM_LEVELS holds the rows above whose item has a level requirement, ItemSparse's RequiredLevel, first copied from GogoLoot's data of 2026-11-27. Level 1, which every player meets, is never stored. Auto-Opening reads it before the client's own item info, which may not have loaded yet (Features/Auto-Opening.lua).
+	- Scorched Rocket Boots (7190) was added from GogoLoot's data of 2026-11-27.
+	- The "Level N" gear and supply boxes are never on the list (maintainer, 2026-10-04): this client's data flags them openable (items 274559-278066, Level 23, 38, 57 and 60 gear and the tradeskill supplies), but no player can get one.
+	- Rechecked against this client's tables at build 1.60.1.71346: every row is still on this client and flagged Openable, every name and level agrees, and every lock agrees with its row's true or false. GogoLoot's current Data/Camelot/Openable-Items-Camelot.lua (https://github.com/Gogo1951/GogoLoot, main, read 2026-12-09) has the same rows and the same locks. ItemSparse still lacks Whirleygig's Supply Stash (285366), but the Item table still has it, so its row stays. Every flagged item not listed is a Season of Discovery item (90) or a "Level N" box (39), ruled out above, or a test or placeholder item, except Goblin Engineer's Renewal Gift (11422) and Gnome Engineer's Renewal Gift (11423). Neither QuestieDB's Classic tables nor its Forever corrections name a drop, vendor or quest source for either, and no spell in this client's tables creates one, so both are likely unobtainable here and stay off the list.
 
 SQL (CMaNGOS)
 	TODO: Add SQL Query
@@ -265,4 +278,12 @@ wago.tools
 	https://wago.tools/db2/ItemSparse?build=1.60.1.70009
 	https://wago.tools/db2/Item?build=1.60.1.70205
 	https://wago.tools/hotfixes?search=285366
+	https://wago.tools/db2/Item?build=1.60.1.71346
+	https://wago.tools/db2/ItemSparse?build=1.60.1.71346
+	https://wago.tools/db2/Lock?build=1.60.1.71346
+	https://wago.tools/db2/SpellEffect?build=1.60.1.71346
+
+QuestieDB
+	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/Classic/classicItemDB.lua
+	https://raw.githubusercontent.com/Questie/QuestieDB/master/src/corrections/Forever/generated/foreverBaseItem.lua
 ]]

@@ -285,17 +285,35 @@ ns.ALLOWED_ITEMS = {
 	[22137] = true, -- Ysida's Satchel
 }
 
+-- { [itemId] = requiredLevel }
+ns.OPENABLE_ITEM_LEVELS = {
+	[6646] = 5, -- Bloated Albacore
+	[6647] = 15, -- Bloated Catfish
+	[21163] = 15, -- Bloated Firefin
+	[6645] = 5, -- Bloated Mud Snapper
+	[21162] = 5, -- Bloated Oily Blackmouth
+	[21164] = 25, -- Bloated Rockscale Cod
+	[8366] = 25, -- Bloated Trout
+	[28135] = 60, -- Bomb Crate
+	[30320] = 70, -- Bundle of Nether Spikes
+	[19296] = 45, -- Greater Darkmoon Prize
+	[19297] = 30, -- Lesser Darkmoon Prize
+	[19298] = 15, -- Minor Darkmoon Prize
+}
+
 --[[
 How We Got the Data
 
 Last Validated
-	Never. Copied from GogoLoot's Data/TBC/, last validated there 2026-10-04, TBC Anniversary 2.5.6.69795.
+	2026-12-09, wago.tools, TBC Anniversary 2.5.6.71321
 
 Notes
 	- Every item this client can open, keyed by item ID. true opens on sight; false is a locked container, which Auto-Opening opens once a Rogue has picked it and ns.IsItemLocked stops reading it as locked (Features/Auto-Opening.lua).
 	- Which containers Open Sesame leaves alone is the Ignore List's business (ns.DEFAULT_IGNORE_ITEMS seeds it), not this table's: an ignored row is still true here.
 	- Copied by script from GogoLoot's Data/TBC/Openable-Items-TBC.lua, whose rows GogoLoot pulled from this client's own tables: every item flagged Openable (the flag behind "<Right Click to Open>"), less bags, equippable items, and test and placeholder items. GogoLoot's ns.OPENING_UNLOCKED rows are false here; every other default is true.
 	- Every ns.LOCKBOX_SKILL_LEVELS row is a false row here, and every ns.DEFAULT_IGNORE_ITEMS row a true one.
+	- ns.OPENABLE_ITEM_LEVELS holds the rows above whose item has a level requirement, ItemSparse's RequiredLevel, first copied from GogoLoot's data of 2026-11-27. Level 1, which every player meets, is never stored. Auto-Opening reads it before the client's own item info, which may not have loaded yet (Features/Auto-Opening.lua).
+	- Rechecked against this client's tables at build 2.5.6.71321: every row is still on this client and flagged Openable, every name and level agrees, and every lock agrees with its row's true or false. GogoLoot's current Data/TBC/Openable-Items-TBC.lua (https://github.com/Gogo1951/GogoLoot, main, read 2026-12-09) has the same rows and the same locks. The only flagged items not listed are the twelve Communal pouches (265829, 265842, 265844, 265846, 265848, 265850, 289487-289492), Bind on Pickup containers holding an account-wide key to a set of Heroic dungeons, whose ItemSparse rows are new since build 2.5.6.70577. QuestieDB's TBC tables and corrections name no drop, vendor or quest source for any of them, and no spell in this client's tables creates one, so they are likely unobtainable in game and stay off the list.
 
 SQL (CMaNGOS)
 	TODO: Add SQL Query
@@ -305,4 +323,14 @@ Wowhead
 
 wago.tools
 	https://wago.tools/db2/ItemSparse?build=2.5.6.69795
+	https://wago.tools/db2/Item?build=2.5.6.71321
+	https://wago.tools/db2/ItemSparse?build=2.5.6.71321
+	https://wago.tools/db2/Lock?build=2.5.6.71321
+	https://wago.tools/db2/SpellEffect?build=2.5.6.71321
+
+QuestieDB
+	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/TBC/tbcItemDB.lua
+	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/TBC/tbcNpcDB.lua
+	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/TBC/tbcQuestDB.lua
+	https://raw.githubusercontent.com/Questie/QuestieDB/master/src/corrections/Tbc/tbcItemFixes.lua
 ]]
