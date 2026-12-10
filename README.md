@@ -19,11 +19,15 @@ Automatically open clams, containers, and unlocked lockboxes in your bags, no cl
 
 ### Auto-Opening
 
+<img width="800" alt="README-Infographic-Auto-Opening" src="https://github.com/user-attachments/assets/05039be3-3250-47af-ba08-0963a8b634b2" />
+
 * **No More Clicking Clams** // Clams, coin purses, sacks, and crates open themselves the moment they land in your bags.
 * **Safety First** // Holds off in combat, in stealth, and when your bags are nearly full, and keeps containers worth more sealed off-limits.
 * **Your Rules** // Put anything on your Ignore List to keep it sealed, open only outside instances or only while solo, or switch it off.
 
 ### Speedy Loot
+
+<img width="800" alt="README-Infographic-Speedy-Loot" src="https://github.com/user-attachments/assets/8013a7c6-2308-47c4-a2eb-abe4d51e80f9" />
 
 * **Loot in a Blink** // Corpses and chests empty instantly, with no loot window in your way.
 * **Hear the Good Stuff** // A chime plays when loot at your chosen quality drops, and a bag sound tells you Pick Pocket actually took something.
