@@ -76,6 +76,23 @@ local function IsPlayerCasting()
 	return UnitCastingInfo("player") or UnitChannelInfo("player")
 end
 
+--[[
+    ElvUI and Tukui replace the game's loot window with their own, so the game's
+    LootFrame stays hidden while theirs shows the loot. Opening a container then
+    would start a new loot session and strand what is left in theirs. Closing
+    their window ends the loot session, so Core's LOOT_CLOSED rescan resumes
+    opening.
+]]
+local function IsReplacementLootWindowShown()
+	for _, frameName in ipairs(ns.LOOT_WINDOW_REPLACEMENTS) do
+		local frame = _G[frameName]
+		if frame and frame:IsShown() then
+			return true
+		end
+	end
+	return false
+end
+
 local function IsInteractionActive()
 	return (MerchantFrame and MerchantFrame:IsShown())
 		or (MailFrame and MailFrame:IsShown())
@@ -87,6 +104,7 @@ local function IsInteractionActive()
 		or (GossipFrame and GossipFrame:IsShown())
 		or (QuestFrame and QuestFrame:IsShown())
 		or (LootFrame and LootFrame:IsShown())
+		or IsReplacementLootWindowShown()
 end
 
 --[[
